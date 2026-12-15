@@ -1,6 +1,6 @@
 # Value-guided trajectory search for multi-step tool agents
 
-CS 680 project, Ramprakash Raja and Parthiv Varma.
+CS 680 project, by Ramprakash Raja and Parthiv Varma.
 
 A ReAct agent answers HotpotQA questions with three tools (search, lookup, finish). We train a
 small logistic-regression value model V_theta on features of partial trajectories and use it to
