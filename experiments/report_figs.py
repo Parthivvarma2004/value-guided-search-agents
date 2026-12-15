@@ -535,7 +535,8 @@ def figure(table: Dict[str, dict], curve: Dict[str, list]) -> None:
         ax.errorbar(row["em"], yy, xerr=row["std"] or 0, fmt="o", color=c, ms=4, capsize=1.8, lw=0.8,
                     mfc="white" if greedy else c, mew=1.0)
         ax.annotate(f"{row['em']:.1f}", (row["em"], yy), xytext=(0, 4.5), textcoords="offset points",
-                    ha="center", fontsize=6, color=c)
+                    ha="center", fontsize=6, color=c,
+                    bbox=dict(boxstyle="square,pad=0.05", fc="white", ec="none"))
         cx.plot([row["usd_low"], row["usd_high"]], [yy, yy], color=c, lw=3.2, alpha=0.35, solid_capstyle="butt")
         cx.plot([row["usd_low"], row["usd_high"]], [yy, yy], "|", color=c, ms=6, mew=1.0)
     ax.axvline(GPT4O_EM, color="0.5", lw=0.6, ls=":", zorder=0)
