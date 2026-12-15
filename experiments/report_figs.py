@@ -403,10 +403,12 @@ def value_checks(data: Dict[str, dict]) -> None:
             lo, hi = boot_ci(d)
             print(f"{LABEL[method]:5s} minus greedy 20k: {d.mean():+.1f} [{lo:+.1f}, {hi:+.1f}]")
 
-    print("\n== Random scores in place of V_theta (results/random_scores), 3 seeds, paired")
-    for label, rand_stem, vt_stems in (
-        ("32B beam, 20k hard cap", "random_scores/beam32b_cap20000_s", [f"qwen32b/beam_K3_W1_cap20000_s{s}" for s in range(3)]),
-        ("7B beam, 7,533 soft cap", "random_scores/beam7b_cap7533_s", [f"softcap_7b/beam_K3_W1_gate_s{s}" for s in range(3)]),
+    print("\n== Random scores in place of V_theta (results/random_scores), 3 seeds, paired, Table 1 questions")
+    for label, model, rand_stem, vt_stems in (
+        ("32B beam, 20k hard cap", "qwen2.5:32b", "random_scores/beam32b_cap20000_s",
+         [f"qwen32b/beam_K3_W1_cap20000_s{s}" for s in range(3)]),
+        ("7B beam, 7,533 soft cap", "qwen2.5:7b", "random_scores/beam7b_cap7533_s",
+         [f"softcap_7b/beam_K3_W1_gate_s{s}" for s in range(3)]),
     ):
         try:
             rand = [load(f"{rand_stem}{s}") for s in range(3)]
@@ -414,7 +416,8 @@ def value_checks(data: Dict[str, dict]) -> None:
             print(f"{label}: not run yet")
             continue
         vt = [load(b) for b in vt_stems]
-        ids = sorted(set.intersection(*[set(r) for r in rand + vt]))
+        greedy = data[model]["greedy"][0]
+        ids = sorted(set(data[model]["ids"]).intersection(*[set(r) for r in rand + vt]))
         r_em = [100 * correct(r, ids).mean() for r in rand]
         v_em = [100 * correct(v, ids).mean() for v in vt]
         d = 100 * (np.mean([correct(v, ids) for v in vt], axis=0) - np.mean([correct(r, ids) for r in rand], axis=0))
@@ -427,6 +430,16 @@ def value_checks(data: Dict[str, dict]) -> None:
         print(f"  random seed 0: EM {r_em[0]:.1f}, C(q) {np.mean([rand[0][t]['C_q'] for t in ids]):.0f}; "
               f"random tokens {np.mean([r[t]['C_q'] for r in rand for t in ids]):.0f}; children pruned {100 * np.mean(pruned):.1f}%")
         print(f"  same correctness: V_theta vs random {min(cross):.1f}-{max(cross):.1f}%, V_theta vs V_theta {min(within):.1f}-{max(within):.1f}%")
+        g = correct(greedy, ids)
+        d = 100 * (np.mean([correct(r, ids) for r in rand], axis=0) - g)
+        lo, hi = boot_ci(d)
+        print(f"  random minus greedy: {d.mean():+.1f} [{lo:+.1f}, {hi:+.1f}]")
+        for name, group in (("V_theta", vt), ("random", rand)):
+            s = np.mean([correct(r, ids) for r in group], axis=0)
+            rows = [r[t] for r in group for t in ids]
+            print(f"  {name:7s}: keeps {100 * s[g == 1].mean():.1f}% of greedy's correct answers, "
+                  f"fixes {100 * s[g == 0].mean():.1f}% of its wrong ones; "
+                  f"questions with a backtrack {100 * np.mean([r['n_backtracks'] > 0 for r in rows]):.0f}%")
 
     print("\n== Value model refit on search trees: picks the correct sibling (5-fold CV over train[:500] questions)")
     for tag in ("7b", "32b"):

@@ -21,8 +21,8 @@ Short version of the results (300 questions, `validation[:300]` of the HotpotQA 
 
 Search runs are 3 seeds (mean ± std). The 32B rows use the 298 questions every 32B run completed.
 Search adds about 4 points on the 32B model; most of that comes from questions where greedy runs
-out of steps without answering. With random scores in place of V_theta, search is 5-6 points
-worse and no better than greedy, so V_theta is needed; but it mainly stops search from abandoning
+out of steps without answering. With random scores in place of V_theta, beam search is 4.8 points
+worse on 32B (6.4 on 7B) and no better than greedy, so V_theta is needed; but it mainly stops search from abandoning
 good paths. It picks the correct sibling action at chance, and value models refit on search trees
 did not beat chance by our pre-set margin. All numbers are in `results/report_numbers.txt`; the report has the details.
 
