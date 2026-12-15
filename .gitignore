@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+.env
+*.log
+
+# rollouts for training V_theta (regenerate with agent/rollout_runner.py)
+data/*.jsonl
+# models written by value_refit.sh
+data/value_model_*_branch.joblib

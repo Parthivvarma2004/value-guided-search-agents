@@ -1,0 +1,194 @@
+== Main table (EM mean, sample std over seeds; delta vs greedy with paired bootstrap 95% CI)
+-- qwen2.5:7b: n = 300 questions
+Greedy  EM 34.0 [34.0]  tokens 4048 (max 10333)  calls 5.2  $/1k 0.17-0.81  prompt share 0.969  forced 4%  unanswered 19%  any-seed 34.0
+Beam    EM 37.0 +- 2.0 [34.7, 38.0, 38.3]  delta +3.0 [-0.4, +6.4]  tokens 8350 (max 19610)  calls 11.1  $/1k 0.35-1.67  prompt share 0.968  forced 14%  unanswered 3%  any-seed 42.3
+MCTS    EM 36.2 +- 0.8 [35.3, 36.3, 37.0]  delta +2.2 [-1.0, +5.6]  tokens 11495 (max 19370)  calls 15.5  $/1k 0.48-2.30  prompt share 0.968  forced 23%  unanswered 6%  any-seed 41.0
+PHS     EM 35.3 +- 1.0 [34.3, 35.3, 36.3]  delta +1.3 [-2.1, +4.8]  tokens 10739 (max 19589)  calls 15.1  $/1k 0.45-2.15  prompt share 0.966  forced 21%  unanswered 6%  any-seed 40.0
+LATS    EM 26.3 [26.3]  delta -7.7 [-12.7, -3.0]  tokens 10002 (max 13960)  calls 21.1  $/1k 0.42-2.00  prompt share 0.968  forced 75%  unanswered 22%  any-seed 26.3
+-- qwen2.5:32b: n = 298 questions
+Greedy  EM 47.7 [47.7]  tokens 4315 (max 10518)  calls 5.2  $/1k 0.30-3.88  prompt share 0.938  forced 7%  unanswered 14%  any-seed 47.7
+Beam    EM 51.5 +- 0.7 [51.7, 52.0, 50.7]  delta +3.8 [+0.7, +7.0]  tokens 7932 (max 19534)  calls 10.2  $/1k 0.53-7.14  prompt share 0.954  forced 16%  unanswered 2%  any-seed 55.7
+MCTS    EM 51.7 +- 0.9 [52.0, 52.3, 50.7]  delta +4.0 [+1.0, +7.2]  tokens 9637 (max 19535)  calls 12.4  $/1k 0.64-8.67  prompt share 0.955  forced 18%  unanswered 2%  any-seed 55.7
+PHS     EM 49.1 +- 0.2 [49.0, 49.0, 49.3]  delta +1.5 [-1.8, +4.7]  tokens 9335 (max 19805)  calls 12.5  $/1k 0.62-8.40  prompt share 0.954  forced 20%  unanswered 2%  any-seed 54.0
+
+== GPT-4o cost per 1k questions (measured prompt and completion tokens)
+prompt 2433.4, completion 77.8, prompt share 0.969, $/1k 6.86
+break-even flat price for qwen2.5:32b/beam: 0.86 $/M
+break-even flat price for qwen2.5:32b/mcts: 0.71 $/M
+break-even flat price for qwen2.5:7b/beam: 0.82 $/M
+
+== 32B minus 7B, same method (paired bootstrap)
+Greedy  +13.4 [+8.1, +18.8]
+Beam    +14.3 [+9.4, +19.5]
+MCTS    +15.2 [+10.2, +20.5]
+PHS     +13.6 [+8.7, +18.8]
+
+== EM by question type (bridge / comparison)
+qwen2.5:7b Greedy  bridge 30.2 (n=248)  comparison 51.9 (n=52)
+qwen2.5:7b Beam    bridge 33.7 (n=248)  comparison 52.6 (n=52)
+qwen2.5:32b Greedy  bridge 43.5 (n=246)  comparison 67.3 (n=52)
+qwen2.5:32b Beam    bridge 48.1 (n=246)  comparison 67.3 (n=52)
+
+== Repeatability: identical 7B beam config run twice (seed 0, 20k hard cap)
+EM 34.7 vs 34.3; same answer on 250/300
+
+== LATS tokens by kind (mean per question)
+{'force_finish': 569, 'policy': 7583, 'reflection': 6, 'self_eval': 1845}
+
+== 7B ablations at the 7,533-token soft cap (test split, seed 0): EM, mean C(q)
+beam K2            EM 36.3  C(q) 5410  forced 22%  minus greedy +2.3 [-1.3, +6.0]
+beam K3            EM 35.3  C(q) 6418  forced 31%  minus greedy +1.3 [-2.7, +5.3]
+beam K5            EM 30.7  C(q) 7847  forced 42%  minus greedy -3.3 [-7.0, +0.3]
+mcts K2            EM 35.3  C(q) 6675  forced 32%  minus greedy +1.3 [-2.3, +5.0]
+mcts K3            EM 33.3  C(q) 7495  forced 40%  minus greedy -0.7 [-4.7, +3.3]
+mcts K5            EM 32.0  C(q) 8739  forced 53%  minus greedy -2.0 [-6.0, +2.0]
+phs K2             EM 34.7  C(q) 5932  forced 28%  minus greedy +0.7 [-3.0, +4.3]
+phs K3             EM 36.0  C(q) 7005  forced 37%  minus greedy +2.0 [-2.3, +6.3]
+phs K5             EM 30.7  C(q) 8731  forced 58%  minus greedy -3.3 [-7.7, +1.0]
+mcts K3 N5         EM 32.3  C(q) 7985  forced 44%  minus greedy -1.7 [-5.3, +2.0]
+beam K3 heuristic  EM 36.0  C(q) 6334  forced 29%  minus greedy +2.0 [-1.0, +5.0]
+lats K5 N3         EM 26.3  C(q) 10002  forced 75%  minus greedy -7.7 [-12.7, -3.0]
+beam K3 random     EM 26.7  C(q) 7546  forced 47%  minus greedy -7.3 [-12.0, -2.7]
+beam K5 minus K2: -5.7 [-9.0, -2.3]
+mcts K5 minus K2: -3.3 [-7.0, +0.0]
+phs K5 minus K2: -4.0 [-8.0, +0.0]
+K5 minus K2, mean over the three methods: -4.3 [-7.0, -1.8]
+beam K3 V_theta minus random: +8.7 [+3.7, +13.7]
+beam K3 V_theta minus heuristic: -0.7 [-4.3, +3.0]
+
+== Where the gain comes from (20k hard cap, 3 seeds)
+-- qwen2.5:7b: greedy unanswered on 57/300; greedy reached its 7,533-token soft cap on 12
+Beam  gain from greedy-unanswered +4.1, from greedy-answered -1.1; forced-finish EM 9.4 (n=128); finished answers per tree 0.88, trees with >=2: 2%; V_theta AUC on finished nodes 0.64
+MCTS  gain from greedy-unanswered +3.7, from greedy-answered -1.4; forced-finish EM 11.1 (n=207); finished answers per tree 1.08, trees with >=2: 24%; V_theta AUC on finished nodes 0.64
+PHS   gain from greedy-unanswered +3.2, from greedy-answered -1.9; forced-finish EM 9.0 (n=189); finished answers per tree 0.97, trees with >=2: 13%; V_theta AUC on finished nodes 0.65
+-- qwen2.5:32b: greedy unanswered on 41/298; greedy reached its 7,533-token soft cap on 26
+Beam  gain from greedy-unanswered +2.1, from greedy-answered +1.7; forced-finish EM 9.8 (n=143); finished answers per tree 0.84, trees with >=2: 0%; V_theta AUC on finished nodes 0.56
+MCTS  gain from greedy-unanswered +2.1, from greedy-answered +1.9; forced-finish EM 10.9 (n=165); finished answers per tree 1.10, trees with >=2: 22%; V_theta AUC on finished nodes 0.54
+PHS   gain from greedy-unanswered +2.1, from greedy-answered -0.7; forced-finish EM 11.0 (n=181); finished answers per tree 0.90, trees with >=2: 9%; V_theta AUC on finished nodes 0.56
+
+== Proposal criterion: mean C(q) <= B_token
+qwen2.5:7b/greedy: mean C(q) 4048 -> exceeds B_token = 2511
+qwen2.5:7b/beam: mean C(q) 8350 -> exceeds B_token = 2511
+qwen2.5:7b/mcts: mean C(q) 11495 -> exceeds B_token = 2511
+qwen2.5:7b/phs: mean C(q) 10739 -> exceeds B_token = 2511
+qwen2.5:7b/lats: mean C(q) 10002 -> exceeds B_token = 2511
+qwen2.5:32b/greedy: mean C(q) 4315 -> exceeds B_token = 2511
+qwen2.5:32b/beam: mean C(q) 7932 -> exceeds B_token = 2511
+qwen2.5:32b/mcts: mean C(q) 9637 -> exceeds B_token = 2511
+qwen2.5:32b/phs: mean C(q) 9335 -> exceeds B_token = 2511
+
+== Search vs greedy by how greedy stopped (greedy: 7,533 soft cap; search: 20k hard cap)
+-- qwen2.5:7b
+Beam  greedy answered            n=232: greedy EM  43.5, search EM  41.4, contribution to gain -1.7
+Beam  greedy 8 steps, no answer  n= 56: greedy EM   0.0, search EM  22.0, contribution to gain +4.1
+Beam  greedy hit 7,533 cap       n= 12: greedy EM   8.3, search EM  22.2, contribution to gain +0.6
+Beam  gain excluding questions where greedy hit its cap (n=288): +2.5 [-0.9, +6.0]
+MCTS  greedy answered            n=232: greedy EM  43.5, search EM  40.9, contribution to gain -2.0
+MCTS  greedy 8 steps, no answer  n= 56: greedy EM   0.0, search EM  19.6, contribution to gain +3.7
+MCTS  greedy hit 7,533 cap       n= 12: greedy EM   8.3, search EM  22.2, contribution to gain +0.6
+MCTS  gain excluding questions where greedy hit its cap (n=288): +1.7 [-1.6, +5.1]
+-- qwen2.5:32b
+Beam  greedy answered            n=231: greedy EM  58.4, search EM  59.0, contribution to gain +0.4
+Beam  greedy 8 steps, no answer  n= 41: greedy EM   0.0, search EM  15.4, contribution to gain +2.1
+Beam  greedy hit 7,533 cap       n= 26: greedy EM  26.9, search EM  41.0, contribution to gain +1.2
+Beam  gain excluding questions where greedy hit its cap (n=272): +2.8 [-0.2, +5.9]
+MCTS  greedy answered            n=231: greedy EM  58.4, search EM  59.6, contribution to gain +0.9
+MCTS  greedy 8 steps, no answer  n= 41: greedy EM   0.0, search EM  15.4, contribution to gain +2.1
+MCTS  greedy hit 7,533 cap       n= 26: greedy EM  26.9, search EM  38.5, contribution to gain +1.0
+MCTS  gain excluding questions where greedy hit its cap (n=272): +3.3 [+0.4, +6.2]
+
+== Forced finishes in search runs
+qwen2.5:7b Beam  forced 14% of questions, EM on those 9.4; 3.6% of correct answers are forced; points of EM from forced finishes 1.3
+qwen2.5:7b MCTS  forced 23% of questions, EM on those 11.1; 7.1% of correct answers are forced; points of EM from forced finishes 2.6
+qwen2.5:7b PHS   forced 21% of questions, EM on those 9.0; 5.3% of correct answers are forced; points of EM from forced finishes 1.9
+qwen2.5:32b Beam  forced 16% of questions, EM on those 9.8; 3.0% of correct answers are forced; points of EM from forced finishes 1.6
+qwen2.5:32b MCTS  forced 18% of questions, EM on those 10.9; 3.9% of correct answers are forced; points of EM from forced finishes 2.0
+qwen2.5:32b PHS   forced 20% of questions, EM on those 11.0; 4.6% of correct answers are forced; points of EM from forced finishes 2.2
+
+== EM by greedy trajectory length (steps)
+qwen2.5:7b greedy steps 1-3 (n=85): greedy 57.6, beam 53.7, mcts 54.1
+qwen2.5:7b greedy steps 4-5 (n=106): greedy 39.6, beam 36.5, mcts 36.8
+qwen2.5:7b greedy steps 6-8 (n=109): greedy 10.1, beam 24.5, mcts 21.7
+qwen2.5:32b greedy steps 1-3 (n=85): greedy 71.8, beam 75.3, mcts 73.3
+qwen2.5:32b greedy steps 4-5 (n=97): greedy 51.5, beam 51.5, mcts 52.9
+qwen2.5:32b greedy steps 6-8 (n=116): greedy 26.7, beam 33.9, mcts 34.8
+
+== Distinct children per branched expansion (K = 3)
+qwen2.5:7b Beam  samples drawn 2.98, distinct actions 2.71, all distinct in 74% of branched expansions
+qwen2.5:7b MCTS  samples drawn 2.97, distinct actions 2.69, all distinct in 74% of branched expansions
+qwen2.5:7b PHS   samples drawn 2.97, distinct actions 2.71, all distinct in 75% of branched expansions
+qwen2.5:32b Beam  samples drawn 2.98, distinct actions 2.35, all distinct in 50% of branched expansions
+qwen2.5:32b MCTS  samples drawn 2.97, distinct actions 2.30, all distinct in 48% of branched expansions
+qwen2.5:32b PHS   samples drawn 2.98, distinct actions 2.32, all distinct in 49% of branched expansions
+
+== Search behaviour (20k hard cap, 3 seeds)
+qwen2.5:7b Beam  expansions with K candidates 62% (non-root 52%), tokens on pruned branches 12%, backtracks per question 0.20, questions with a backtrack 15%
+qwen2.5:7b MCTS  expansions with K candidates 64% (non-root 58%), tokens on pruned branches 8%, backtracks per question 0.04, questions with a backtrack 3%
+qwen2.5:7b PHS   expansions with K candidates 58% (non-root 51%), tokens on pruned branches 4%, backtracks per question 0.00, questions with a backtrack 0%
+qwen2.5:32b Beam  expansions with K candidates 49% (non-root 37%), tokens on pruned branches 12%, backtracks per question 0.23, questions with a backtrack 19%
+qwen2.5:32b MCTS  expansions with K candidates 47% (non-root 37%), tokens on pruned branches 9%, backtracks per question 0.05, questions with a backtrack 4%
+qwen2.5:32b PHS   expansions with K candidates 41% (non-root 31%), tokens on pruned branches 6%, backtracks per question 0.00, questions with a backtrack 0%
+
+== Search minus GPT-4o greedy (paired by question)
+qwen2.5:7b: GPT-4o 51.7% on the 300 shared questions
+qwen2.5:7b Greedy minus GPT-4o: -17.7 [-23.7, -12.0]
+qwen2.5:7b Beam   minus GPT-4o: -14.7 [-20.6, -9.0]
+qwen2.5:7b MCTS   minus GPT-4o: -15.4 [-21.2, -10.0]
+qwen2.5:7b PHS    minus GPT-4o: -16.3 [-22.3, -10.7]
+qwen2.5:32b: GPT-4o 52.0% on the 298 shared questions
+qwen2.5:32b Greedy minus GPT-4o: -4.4 [-9.1, +0.3]
+qwen2.5:32b Beam   minus GPT-4o: -0.6 [-4.7, +3.5]
+qwen2.5:32b MCTS   minus GPT-4o: -0.3 [-4.6, +3.8]
+qwen2.5:32b PHS    minus GPT-4o: -2.9 [-7.5, +1.7]
+
+== LATS vs V_theta search at the same 7,533-token soft cap (7B, paired)
+MCTS K5 N3 (seed 0): EM 32.0, tokens 8739; minus LATS +5.7 [+1.0, +10.7]
+MCTS K3 N3 (3 seeds): EM 33.7, tokens 7535; minus LATS +7.3 [+3.0, +11.8]
+Beam K3 (3 seeds): EM 33.9, tokens 6318; minus LATS +7.6 [+3.0, +12.2]
+LATS: EM 26.3, tokens 10002, forced 75%
+
+== 7B beam at the same 7,533 soft cap as greedy (3 seeds, paired)
+beam_K3_W1_gate: EM 33.9 +- 1.3, tokens 6318; minus greedy -0.1 [-3.6, +3.3]
+mcts_K3_N3_gate: EM 33.7 +- 0.6, tokens 7535; minus greedy -0.3 [-3.8, +3.1]
+phs_K3_gate: EM 33.9 +- 1.8, tokens 7131; minus greedy -0.1 [-3.8, +3.6]
+
+== Greedy at the same 20k hard cap as search (paired, 3-seed search means)
+-- qwen2.5:7b: greedy 20k EM 34.7 on 300 questions, tokens 4018, forced 0%
+greedy 20k minus greedy 7.5k soft cap: +0.7 [-2.3, +3.7]
+Beam  minus greedy 20k: +2.3 [-1.2, +6.0]
+MCTS  minus greedy 20k: +1.6 [-2.0, +5.2]
+PHS   minus greedy 20k: +0.7 [-3.0, +4.3]
+-- qwen2.5:32b: greedy 20k EM 47.5 on 297 questions, tokens 4192, forced 0%
+greedy 20k minus greedy 7.5k soft cap: +0.0 [-2.4, +2.4]
+Beam  minus greedy 20k: +3.8 [+0.4, +7.3]
+MCTS  minus greedy 20k: +4.0 [+1.1, +7.2]
+PHS   minus greedy 20k: +1.5 [-1.8, +4.7]
+
+== Random scores in place of V_theta (results/random_scores), 3 seeds, paired
+32B beam, 20k hard cap (n=299): random 46.6 +- 1.4 [45.5, 48.2, 46.2], V_theta 51.3 +- 0.7; V_theta minus random +4.7 [+1.9, +7.5]
+  random seed 0: EM 45.5, C(q) 9338; random tokens 9490; children pruned 9.9%
+  same correctness: V_theta vs random 85.3-89.6%, V_theta vs V_theta 94.3-95.0%
+7B beam, 7,533 soft cap (n=300): random 27.4 +- 0.7 [26.7, 28.0, 27.7], V_theta 33.9 +- 1.3; V_theta minus random +6.4 [+2.9, +10.0]
+  random seed 0: EM 26.7, C(q) 7546; random tokens 7414; children pruned 8.1%
+  same correctness: V_theta vs random 80.0-84.3%, V_theta vs V_theta 90.7-93.0%
+
+== Value model refit on search trees: picks the correct sibling (5-fold CV over train[:500] questions)
+7b: 470 questions, 110 sibling groups, chance 51.2, old V_theta 50.0, old features refit 55.5, new 56.4 [47.3, 65.5], node positive rate 54.3; FAIL
+32b: 490 questions, 67 sibling groups, chance 50.0, old V_theta 50.7, old features refit 59.7, new 55.2 [43.3, 67.2], node positive rate 72.4; FAIL
+
+== Pilot (20 questions, beam K = 3, 7B): distinct actions among 3 samples
+i.i.d. T=0.7: 77 expansions, mean distinct 1.61, all identical 55%, all distinct 16%
+diverse: 85 expansions, mean distinct 2.54, all identical 7%, all distinct 61%
+
+== 7B hard-cap budget curve (seed 0)
+beam   cap   2511: EM 18.3 [14.0, 22.7]  mean C(q) 1724  max C(q) 2029
+beam   cap   5000: EM 24.7 [19.7, 29.7]  mean C(q) 3699  max C(q) 4635
+beam   cap  10000: EM 33.7 [28.3, 39.0]  mean C(q) 6064  max C(q) 9635
+beam   cap  20000: EM 34.3 [29.0, 39.7]  mean C(q) 8416  max C(q) 19424
+beam   cap  40000: EM 38.3 [32.7, 44.0]  mean C(q) 10495  max C(q) 39315
+greedy cap   2511: EM 26.0 [21.0, 31.0]  mean C(q) 1741  max C(q) 2191
+greedy cap   5000: EM 35.3 [30.0, 41.0]  mean C(q) 3086  max C(q) 4626
+greedy cap  20000: EM 34.7 [29.3, 40.0]  mean C(q) 4018  max C(q) 9159
+beam minus greedy at hard cap 2511 (paired, n=300): -7.7 [-12.0, -3.3]
+beam minus greedy at hard cap 5000 (paired, n=300): -10.7 [-15.3, -6.0]
+

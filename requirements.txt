@@ -1,0 +1,10 @@
+# tested with Python 3.14 and these versions
+numpy>=2.0
+scikit-learn>=1.5
+joblib>=1.4
+openai>=1.0
+mcp>=2.0
+datasets>=3.0
+tqdm>=4.66
+matplotlib>=3.8
+pytest>=8.0
